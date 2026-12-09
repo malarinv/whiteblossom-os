@@ -63,6 +63,24 @@ echo "✓ Dev boot dependencies installation complete"
 echo ""
 
 # ============================================================================
+# STEP 1.6: Install Cloud Hypervisor
+# ============================================================================
+
+echo "Step 1.6/5: Installing Cloud Hypervisor..."
+echo "=========================================="
+
+if [ -f "${SCRIPT_DIR}/../shared/install-cloud-hypervisor.sh" ]; then
+    bash "${SCRIPT_DIR}/../shared/install-cloud-hypervisor.sh"
+else
+    echo "ERROR: install-cloud-hypervisor.sh not found at ${SCRIPT_DIR}/../shared"
+    exit 1
+fi
+
+echo ""
+echo "✓ Cloud Hypervisor installation complete"
+echo ""
+
+# ============================================================================
 # STEP 2: Install KDE Plasma Desktop
 # ============================================================================
 

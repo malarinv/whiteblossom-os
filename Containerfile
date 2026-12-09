@@ -107,14 +107,16 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     /ctx/build_files/cloud/build.sh
 
-# Dev SSH key (only present in local builds, never in CI)
-COPY .ssh-dev.pub /tmp/dev-key.pub
-RUN if [ -s /tmp/dev-key.pub ]; then \
+# Dev SSH key (only present in local builds, never in CI).
+# .ssh-dev.pub is gitignored, so it cannot be COPY'd unconditionally: mount the
+# build context instead and install the key only when it exists.
+RUN --mount=type=bind,target=/ctx-src \
+    if [ -s /ctx-src/.ssh-dev.pub ]; then \
       mkdir -p /usr/lib/ssh/authorized_keys.d && \
-      cp /tmp/dev-key.pub /usr/lib/ssh/authorized_keys.d/root && \
+      cp /ctx-src/.ssh-dev.pub /usr/lib/ssh/authorized_keys.d/root && \
       chmod 0600 /usr/lib/ssh/authorized_keys.d/root && \
       echo "Dev SSH key installed"; \
-    fi && rm -f /tmp/dev-key.pub
+    fi
 
 # Verify final image
 RUN bootc container lint
