@@ -21,4 +21,11 @@ fi
     cloud-hypervisor
 
 command -v cloud-hypervisor ch-remote vhost_user_block vhost_user_net
-cloud-hypervisor --version
+
+rpm -q cloud-hypervisor
+# The VMM cannot be executed in the build sandbox: the RPM gives it
+# cap_net_admin=ep and the container runs with no_new_privs, so exec fails
+# with EPERM. Verify the capability from the RPM database instead.
+rpm -q --qf '[%{filecaps} %{filenames}\n]' cloud-hypervisor |
+    grep -F 'cap_net_admin=ep /usr/bin/cloud-hypervisor'
+ch-remote --version
