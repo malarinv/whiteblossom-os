@@ -29,6 +29,17 @@ echo "✓ Packages installed"
 echo ""
 
 # ============================================================================
+# STEP 1.5: Install Cloud Hypervisor
+# ============================================================================
+
+echo "Installing Cloud Hypervisor..."
+bash "${SCRIPT_DIR}/../shared/install-cloud-hypervisor.sh"
+
+echo ""
+echo "✓ Cloud Hypervisor installed"
+echo ""
+
+# ============================================================================
 # STEP 2: Configure Cluster Systemd Units
 # ============================================================================
 
