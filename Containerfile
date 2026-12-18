@@ -52,7 +52,7 @@ RUN bootc container lint
 # Minimal headless build for Raspberry Pi / Rock5B
 # Base: Fedora Bootc (minimal, no desktop)
 # =============================================================================
-FROM quay.io/fedora/fedora-bootc:44 AS iot
+FROM quay.io/fedora/fedora-bootc:45 AS iot
 
 ## Image Purpose
 # WhiteBlossom OS IoT: Headless embedded OS
@@ -84,7 +84,7 @@ RUN bootc container lint
 # Kubernetes cluster node with k3s
 # Base: Fedora Bootc (minimal, headless — same as IoT)
 # =============================================================================
-FROM quay.io/fedora/fedora-bootc:44 AS cloud
+FROM quay.io/fedora/fedora-bootc:45 AS cloud
 
 ## Image Purpose
 # WhiteBlossom OS Cloud: Kubernetes cluster node
