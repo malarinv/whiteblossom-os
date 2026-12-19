@@ -8,6 +8,10 @@
 ARG BASE_IMAGE=ghcr.io/malarinv/whiteblossom-os:latest
 FROM ${BASE_IMAGE}
 
+# Registry reference the installer boots into. Override per variant, e.g.
+# --build-arg BOOTC_IMGREF=ghcr.io/malarinv/whiteblossom-legacy-workstation:latest
+ARG BOOTC_IMGREF=ghcr.io/malarinv/whiteblossom-os:latest
+
 # --- Anaconda installer packages ---
 RUN dnf install -qy \
     anaconda \
@@ -39,6 +43,7 @@ COPY iso_config/workstation.yaml /usr/lib/image-builder/bootc/iso.yaml
 
 # --- Anaconda kickstart defaults ---
 COPY iso_config/interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
+RUN sed -i "s|ghcr.io/malarinv/whiteblossom-os:latest|${BOOTC_IMGREF}|g" /usr/share/anaconda/interactive-defaults.ks
 
 # --- Anaconda system setup (required by lorax/bootc contract) ---
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \

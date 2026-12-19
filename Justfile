@@ -98,7 +98,7 @@ build variant="workstation" $target_image=image_name $tag=default_tag:
         "${BUILD_ARGS[@]}" \
         --pull=newer \
         --no-cache \
-        --target "${variant}" \
+        --target "{{ variant }}" \
         --tag "${target_image}:${tag}" \
         .
 
@@ -212,7 +212,13 @@ build-raw variant="workstation" $target_image=("localhost/" + image_name) $tag=d
 
 # Build ISO for a specific variant
 [group('Build Virtal Machine Image')]
-build-iso variant="workstation" $target_image=("localhost/" + image_name) $tag=default_tag: && (_build-bib target_image tag "iso" "disk_config/iso.toml")
+build-iso variant="workstation" $target_image=("localhost/" + image_name) $tag=default_tag:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cfg="disk_config/iso-{{ variant }}.toml"
+    [[ -f "$cfg" ]] || cfg="disk_config/iso.toml"
+    just build {{ variant }} {{ target_image }} {{ tag }}
+    just _build-bib {{ target_image }} {{ tag }} iso "$cfg"
 
 # Rebuild QCOW2 for a specific variant
 [group('Build Virtal Machine Image')]
@@ -224,7 +230,12 @@ rebuild-raw variant="workstation" $target_image=("localhost/" + image_name) $tag
 
 # Rebuild ISO for a specific variant
 [group('Build Virtal Machine Image')]
-rebuild-iso variant="workstation" $target_image=("localhost/" + image_name) $tag=default_tag: && (_rebuild-bib target_image tag "iso" "disk_config/iso.toml" variant)
+rebuild-iso variant="workstation" $target_image=("localhost/" + image_name) $tag=default_tag:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cfg="disk_config/iso-{{ variant }}.toml"
+    [[ -f "$cfg" ]] || cfg="disk_config/iso.toml"
+    just _rebuild-bib {{ target_image }} {{ tag }} iso "$cfg" {{ variant }}
 
 # Run a virtual machine with the specified image type and configuration
 _run-vm $target_image $tag $type $config:
