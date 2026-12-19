@@ -72,7 +72,9 @@ jobs:
           if [ -n "${{ matrix.primary_image }}" ]; then
             echo "IMAGE_REF=${{ matrix.primary_image }}" >> ${GITHUB_ENV}
           else
-            echo "IMAGE_REF=${IMAGE_NAME}-${IMAGE_VARIANT}" >> ${GITHUB_ENV}
+            # IMAGE_VARIANT is only exported to *later* steps via GITHUB_ENV, so
+            # it is still empty here; use the matrix value directly.
+            echo "IMAGE_REF=${IMAGE_NAME}-${{ matrix.variant }}" >> ${GITHUB_ENV}
           fi
           echo "USER_UID=${USER_UID}" >> ${GITHUB_ENV}
           echo "USER_GID=${USER_GID}" >> ${GITHUB_ENV}
@@ -160,7 +162,9 @@ jobs:
           if [ -n "${{ matrix.primary_image }}" ]; then
             echo "IMAGE_REF=${{ matrix.primary_image }}" >> ${GITHUB_ENV}
           else
-            echo "IMAGE_REF=${IMAGE_NAME}-${IMAGE_VARIANT}" >> ${GITHUB_ENV}
+            # IMAGE_VARIANT is only exported to *later* steps via GITHUB_ENV, so
+            # it is still empty here; use the matrix value directly.
+            echo "IMAGE_REF=${IMAGE_NAME}-${{ matrix.variant }}" >> ${GITHUB_ENV}
           fi
           echo "USER_UID=${USER_UID}" >> ${GITHUB_ENV}
           echo "USER_GID=${USER_GID}" >> ${GITHUB_ENV}
