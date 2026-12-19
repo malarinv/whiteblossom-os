@@ -4,7 +4,7 @@
 # Build a specific variant:
 #   podman build --target <variant> -t whiteblossom-<variant>:latest .
 #
-# Available variants: workstation, iot, cloud, handheld
+# Available variants: workstation, legacy-workstation, iot, cloud, handheld
 # =============================================================================
 
 # Allow build scripts to be referenced without being copied into the final image
@@ -22,6 +22,42 @@ FROM ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable AS workstation
 ## Image Purpose
 # WhiteBlossom OS Workstation: Dual-desktop Linux OS
 # - Gaming optimizations and NVIDIA open drivers from Bazzite
+# - DX developer tools (IDEs, containers, runtimes)
+# - KDE Plasma alongside GNOME for multi-desktop support
+# - Privacy-focused networking (Headscale, ZeroTier)
+
+# Run shared build (base packages, system files, justfile registration, cleanup)
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build_files/shared/build.sh
+
+# Ensure /nix directory exists for Determinate Nix Installer at runtime
+RUN mkdir -p /nix
+
+# Run workstation build (DX tools, KDE, networking, system config)
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build_files/workstation/build.sh
+
+# Verify final image
+RUN bootc container lint
+
+
+# =============================================================================
+# Variant: Legacy Workstation
+# Dual-desktop gaming/development (GNOME + KDE + NVIDIA + DX tools)
+# Base: Bazzite GNOME with proprietary NVIDIA drivers (Pascal and older GPUs;
+#       nvidia-open only supports Turing and newer)
+# =============================================================================
+FROM ghcr.io/ublue-os/bazzite-gnome-nvidia:stable AS legacy-workstation
+
+## Image Purpose
+# WhiteBlossom OS Legacy Workstation: same userland as workstation
+# - Proprietary NVIDIA driver for GeForce 10 series and older GPUs
 # - DX developer tools (IDEs, containers, runtimes)
 # - KDE Plasma alongside GNOME for multi-desktop support
 # - Privacy-focused networking (Headscale, ZeroTier)

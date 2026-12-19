@@ -22,6 +22,7 @@ on:
         options:
           - ""
           - workstation
+          - legacy-workstation
           - iot
           - cloud
           - handheld
@@ -56,6 +57,8 @@ jobs:
           - variant: workstation
             primary_image: whiteblossom-os
             secondary_image: whiteblossom-workstation
+          - variant: legacy-workstation
+            primary_image: whiteblossom-legacy-workstation
     permissions:
       contents: read
       packages: read
@@ -144,6 +147,8 @@ jobs:
           - variant: workstation
             primary_image: whiteblossom-os
             secondary_image: whiteblossom-workstation
+          - variant: legacy-workstation
+            primary_image: whiteblossom-legacy-workstation
     permissions:
       contents: read
       packages: read
@@ -199,6 +204,7 @@ jobs:
         run: |
           sudo podman build \
             --build-arg BASE_IMAGE="$IMAGE_REGISTRY/$IMAGE_REF:$DEFAULT_TAG" \
+            --build-arg BOOTC_IMGREF="$IMAGE_REGISTRY/$IMAGE_REF:$DEFAULT_TAG" \
             -t localhost/whiteblossom-iso:latest \
             -f Containerfile.iso .
 
