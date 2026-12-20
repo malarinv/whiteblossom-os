@@ -148,6 +148,12 @@ systemctl enable gdm.service || true
 # It will still be available but GDM takes precedence
 systemctl disable sddm.service || true
 
+# GNOME Initial Setup: when no user exists, GDM starts this wizard instead of
+# the login screen. With the homed-aware accounts-daemon (see Containerfile)
+# the account it creates is a systemd-homed user with an encrypted home.
+# GDM enables it by default (InitialSetupEnable is not set in custom.conf).
+dnf5 install -y gnome-initial-setup
+
 # ============================================================================
 # MULTI-USER SESSION CONFIGURATION
 # ============================================================================

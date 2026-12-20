@@ -13,6 +13,29 @@ COPY build_files /build_files
 COPY system_files /system_files
 
 # =============================================================================
+# Builder: accountsservice with systemd-homed user creation
+# Fedora builds accountsservice with -Dcreate_homed=false, so GUI firstboot
+# (GNOME Initial Setup) would create regular users. Rebuild the daemon from
+# the matching Fedora source RPM and copy only the daemon into the workstation
+# images. One builder per base so the ABI matches the target exactly.
+# =============================================================================
+FROM ghcr.io/ublue-os/bazzite-gnome-nvidia-open:stable AS accountsservice-build
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build_files/shared/build-accountsservice.sh
+
+FROM ghcr.io/ublue-os/bazzite-gnome-nvidia:stable AS accountsservice-build-legacy
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/build_files/shared/build-accountsservice.sh
+
+# =============================================================================
 # Variant: Workstation (default)
 # Dual-desktop gaming/development (GNOME + KDE + NVIDIA + DX tools)
 # Base: Bazzite GNOME with NVIDIA Open Drivers
@@ -44,6 +67,8 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     /ctx/build_files/workstation/build.sh
 
 # Verify final image
+COPY --from=accountsservice-build /out/accounts-daemon /usr/libexec/accounts-daemon
+
 RUN bootc container lint
 
 
@@ -80,6 +105,8 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     /ctx/build_files/workstation/build.sh
 
 # Verify final image
+COPY --from=accountsservice-build-legacy /out/accounts-daemon /usr/libexec/accounts-daemon
+
 RUN bootc container lint
 
 
