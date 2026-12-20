@@ -34,9 +34,6 @@ rpmbuild --define "_topdir /tmp/rpmbuild" -bp /tmp/rpmbuild/SPECS/accountsservic
 
 cd /tmp/rpmbuild/BUILD/accountsservice-*-build/accountsservice-*
 
-# Route password changes for homed users to homed (upstream refuses them).
-patch -p1 < /ctx/build_files/shared/accountsservice-homed-password.patch
-
 # Mirror the options Fedora's %meson macro passes (localstatedir especially:
 # the daemon otherwise looks in /var/local/lib/AccountsService), plus homed.
 meson setup build -Dcreate_homed=true -Dlocalstatedir=/var -Dadmin_group=wheel
