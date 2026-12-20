@@ -221,6 +221,30 @@ EOF
 chmod 644 /etc/profile.d/privacy-settings.sh
 
 # ============================================================================
+# SYSTEMD-HOMED PAM INTEGRATION
+# ============================================================================
+
+echo "Configuring systemd-homed PAM integration..."
+
+# pam_systemd_home lets the login password unlock a homed LUKS home at
+# GDM/SSH/login and keeps password changes in sync with the LUKS keyslot.
+# authselect has no with-homed feature, so insert the lines ahead of
+# pam_unix in the generated stacks. The module returns PAM_IGNORE for
+# regular (non-homed) users, so the rest of the stack is unaffected.
+for pamfile in /etc/pam.d/system-auth /etc/pam.d/password-auth; do
+    [ -f "$pamfile" ] || continue
+    if ! grep -q pam_systemd_home "$pamfile"; then
+        sed -i '/^auth[[:space:]].*pam_unix\.so/i auth        sufficient    pam_systemd_home.so' "$pamfile"
+        sed -i '/^account[[:space:]].*pam_unix\.so/i account     sufficient    pam_systemd_home.so' "$pamfile"
+        sed -i '/^password[[:space:]].*pam_pwquality\.so/i password    sufficient    pam_systemd_home.so' "$pamfile"
+        sed -i '/^session[[:space:]].*pam_unix\.so/i session     optional      pam_systemd_home.so' "$pamfile"
+    fi
+done
+
+# homed is enabled in the Bazzite base; keep it enabled.
+systemctl enable systemd-homed.service || true
+
+# ============================================================================
 # CLEANUP
 # ============================================================================
 
