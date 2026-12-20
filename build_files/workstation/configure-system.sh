@@ -157,6 +157,22 @@ echo "Configuring multi-user session support..."
 # Enable remote login (required for multi-user sessions)
 systemctl enable sshd.service || true
 
+# Console firstboot wizard for a systemd-homed user.
+# -G wheel makes the first user an admin; homectl firstboot no-ops once any
+# user exists. The shipped ConditionFirstBoot=yes never fires in practice
+# because the initramfs commits a machine-id before units start, so reset it.
+# The home is encrypted by homed (LUKS) with the password chosen here.
+systemctl enable systemd-homed-firstboot.service || true
+install -d /etc/systemd/system/systemd-homed-firstboot.service.d
+cat > /etc/systemd/system/systemd-homed-firstboot.service.d/10-wb-firstboot.conf << 'EOF'
+[Unit]
+ConditionFirstBoot=
+
+[Service]
+ExecStart=
+ExecStart=homectl firstboot --prompt-new-user --prompt-shell=no --prompt-groups=no -G wheel --mute-console=yes
+EOF
+
 # Configure systemd user limits for better multi-user performance
 if [ ! -f /etc/systemd/system-user-sessions.conf.d/20-whiteblossomed.conf ]; then
     mkdir -p /etc/systemd/system-user-sessions.conf.d
