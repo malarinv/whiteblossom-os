@@ -47,9 +47,6 @@ jobs:
   # ── QCOW2 ──────────────────────────────────────────────────────────────
   build-qcow2:
     name: Build qcow2 (${{ matrix.variant }})
-    # The include entry adds a workstation combination even when another
-    # variant was dispatched; skip it in that case.
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.variant == '' || matrix.variant == github.event.inputs.variant
     runs-on: ${{ inputs.platform == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     strategy:
       fail-fast: false
@@ -139,7 +136,6 @@ jobs:
   # ── ISO (anaconda-iso via image-builder-cli) ─────────────────────────
   build-iso:
     name: Build ISO (${{ matrix.variant }})
-    if: github.event_name != 'workflow_dispatch' || github.event.inputs.variant == '' || matrix.variant == github.event.inputs.variant
     runs-on: ${{ inputs.platform == 'amd64' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     needs: build-qcow2
     strategy:
