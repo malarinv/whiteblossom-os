@@ -169,3 +169,15 @@ run = "bats tests/mise-tasks.bats"
 [tasks."test:e2e"]
 description = "Run end-to-end tests (requires built disk image)"
 run = "bats tests/run-cloud-e2e.bats"
+
+# ===============================
+# VM (QEMU test harness, see vm/README.md)
+# ===============================
+
+[tasks."vm:run"]
+description = "Boot the VM root image (run inside tmux; serial console + virtio-vga)"
+run = "bash vm/run-vm.sh"
+
+[tasks."vm:type"]
+description = "Type text into the VM via the QEMU monitor (mise run vm:type -- 'text')"
+run = "bash vm/type.sh"
