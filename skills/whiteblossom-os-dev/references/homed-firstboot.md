@@ -97,6 +97,9 @@ cp build/src/accounts-daemon /out/
   sudo systemctl restart gdm
   ```
   The user is already created and usable; only the wizard exit is broken.
+  With the double-free fix in `user_prepare_blobs()` (g_steal_pointer before
+  `g_propagate_prefixed_error`) the wizard reaches "All done!" and exits to the
+  GDM login screen - verified in a VM.
 - The post-wizard session does not start (the homed home needs the password),
   so the expected flow is: reboot, then log in at GDM.
 - `/home` is a symlink to `/var/home`. The home is `/home/<user>`; the LUKS
