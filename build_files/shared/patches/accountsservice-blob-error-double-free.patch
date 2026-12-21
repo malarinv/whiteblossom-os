@@ -1,0 +1,11 @@
+--- a/src/user.c
++++ b/src/user.c
+@@ -1197,7 +1197,7 @@
+ 
+         dir = g_dir_open (user->blob_dir, 0, &inner_error);
+         if (dir == NULL) {
+-                g_propagate_prefixed_error (error, inner_error,
++                g_propagate_prefixed_error (error, g_steal_pointer (&inner_error),
+                                             "Failed to open blob dir for %s: ",
+                                             accounts_user_get_user_name (ACCOUNTS_USER (user)));
+                 return NULL;
