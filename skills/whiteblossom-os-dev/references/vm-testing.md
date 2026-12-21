@@ -81,3 +81,41 @@ interleaving). Instead:
 `just run-vm-qcow2 <variant>` runs the `qemux/qemu` container with noVNC on
 `http://localhost:8006` (tunnel the port if the VM runs elsewhere). Good for a
 human clicking through a wizard; requires rootful podman to build the qcow2 first.
+
+## Booting a hand-built root image (no bib)
+
+`bootc-image-builder` needs rootful podman; where that is unavailable, build the
+root image yourself from the container:
+
+1. `podman create --name wb <image> && podman export wb > rootfs.tar`.
+2. Lay it out as an ostree deployment inside a tree directory (as root, so the
+   files keep their owners):
+   `tree/ostree/deploy/default/deploy/<c>.0/` = the extracted rootfs,
+   `tree/ostree/deploy/default/var/`, and
+   `tree/ostree/boot.0/default/<c>/0 -> ../../../deploy/default/deploy/<c>.0`
+   - **three** `..` levels; two silently leaves a dangling link.
+   `<c>` can be any checksum (`sha256sum rootfs.tar`) as long as both names use it.
+3. `truncate -s 30G root.img && mkfs.ext4 -q -d tree root.img` - `mke2fs -d`
+   populates from the tree and writes the uid/gid numbers, so no loop mount or
+   root privileges are needed beyond the extraction.
+4. Boot the image's own kernel (`usr/lib/modules/<ver>/vmlinuz`) and
+   `initramfs.img` with
+   `-append "root=/dev/vda rw rootfstype=ext4 console=ttyS0 selinux=0 systemd.unit=graphical.target ostree=/ostree/boot.0/default/<c>/0"`.
+   `ostree-prepare-root` is skipped without the `ostree=` argument.
+5. Yellow images are composefs: `prepare-root.conf` has `composefs.enabled = yes`
+   but the hand-built tree has no composefs image, so the mount fails. The initramfs
+   is `[early cpio][zstd-compressed main cpio]`; split it with
+   `/usr/lib/dracut/skipcpio`, decompress, extract, set
+   `[composefs]\nenabled = no\n[sysroot]\nreadonly = true`, repack, and prepend the
+   original early segment.
+
+Set a root password in the image before booting so the serial console gives you
+a shell: write the hash directly into `<deployment>/etc/shadow` (`chpasswd -R`
+fails). Console login is on ttyS0; the GUI is on tty1.
+
+Drive the GUI from the QEMU monitor in tmux: `C-a c` toggles monitor/serial,
+`screendump /tmp/x.ppm`, `sendkey ret|tab|<char>`. Convert the PPM on the host
+(`magick`). A `type.sh` helper loops characters through `sendkey`; only
+`[a-z0-9]`, uppercase (`shift-<char>`), space, dot, minus and `@` are mapped.
+In GISS the focus order is widget(s) → Previous → Next, and Next activates with
+Enter.
