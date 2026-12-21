@@ -82,3 +82,31 @@ cp build/src/accounts-daemon /out/
 - Mirror Fedora's `%meson` options: without `-Dlocalstatedir=/var` the daemon
   looks in `/var/local/lib/AccountsService` and exits.
 - Verify at runtime with a VM (see [vm-testing.md](vm-testing.md)).
+
+## Observed on real hardware (kraken)
+
+- GISS creates the user (exact name typed) and then **hangs on the last
+  screen** instead of exiting. Cause: `accounts-daemon` crashes in
+  `save_homed_extra_data` (called from `user_change_session_authorized_cb`) -
+  a `g_set_error` format argument is invalid, `strlen` faults. GISS waits
+  forever for the reply and GDM never returns to its greeter.
+  Unblock without rebooting:
+  ```bash
+  sudo touch /var/lib/gdm/.config/gnome-initial-setup-done
+  sudo loginctl terminate-user gnome-initial-setup
+  sudo systemctl restart gdm
+  ```
+  The user is already created and usable; only the wizard exit is broken.
+- The post-wizard session does not start (the homed home needs the password),
+  so the expected flow is: reboot, then log in at GDM.
+- `/home` is a symlink to `/var/home`. The home is `/home/<user>`; the LUKS
+  container is `/home/<user>.home`, a sparse file sized to nearly the whole
+  disk. Shrink it with `homectl resize <user> <size>`.
+- Unlocking at a VT: the first password attempt can fail
+  (`systemd-homed: Password for home <user> is incorrect`), the retry succeeds
+  (`Home <user> is signed exclusively by our key, accepting`). Not a wrong
+  password - retry.
+- `gnome-initial-setup-first-login.service` is skipped when
+  `/home/<user>/.config/gnome-initial-setup-done` exists.
+- Temporary rescue access used during this work: a throwaway
+  `useradd -m -G wheel` account, and a rescue root password on the console.

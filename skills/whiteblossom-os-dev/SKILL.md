@@ -47,3 +47,7 @@ just run-vm-qcow2                  # qemux/qemu web console on http://localhost:
 ## Firstboot, homed, accountsservice
 
 Work on GUI firstboot, systemd-homed users, GISS or the rebuilt accountsservice: read [references/homed-firstboot.md](references/homed-firstboot.md). It documents the verified flow, the dead ends and the build recipe.
+
+## Boot failures after an install or upgrade
+
+An upgrade can download and stage a deployment and still boot the old image, or drop into emergency mode. Before debugging anything else read [references/boot-chain-and-upgrades.md](references/boot-chain-and-upgrades.md): it covers the read-only `/boot` chain, the silently dropped staged deployment, manual `ostree admin finalize-staged`, the GRUB/BLS static-entry trap, SELinux relabeling and reading the persisted journal from another OS.
