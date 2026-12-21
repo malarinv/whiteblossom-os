@@ -16,7 +16,7 @@ set -euxo pipefail
 export HOME=/tmp
 cd /tmp
 
-dnf5 install -y rpm-build redhat-rpm-config meson ninja-build gcc dnf5-plugins
+dnf5 install -y rpm-build redhat-rpm-config meson ninja-build gcc dnf5-plugins patch
 
 # Rebuild the exact accountsservice version installed in the base image (the
 # source package can be newer than the base; the updates archive keeps old
@@ -33,6 +33,13 @@ dnf5 builddep -y /tmp/rpmbuild/SPECS/accountsservice.spec
 rpmbuild --define "_topdir /tmp/rpmbuild" -bp /tmp/rpmbuild/SPECS/accountsservice.spec --nodeps
 
 cd /tmp/rpmbuild/BUILD/accountsservice-*-build/accountsservice-*
+
+# user_prepare_blobs() hands its g_autoptr GError to
+# g_propagate_prefixed_error() (which takes ownership) and then frees it again,
+# so the caller reads a freed GError and crashes in g_set_error() when the blob
+# directory cannot be opened - this hangs GNOME Initial Setup.
+script_dir=$(dirname "$(readlink -f "$0")")
+patch -p1 -i "$script_dir/patches/accountsservice-blob-error-double-free.patch"
 
 # Mirror the options Fedora's %meson macro passes (localstatedir especially:
 # the daemon otherwise looks in /var/local/lib/AccountsService), plus homed.
