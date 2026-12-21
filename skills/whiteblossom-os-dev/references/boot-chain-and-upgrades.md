@@ -71,6 +71,10 @@ sudo setfiles -n -v /etc/selinux/targeted/contexts/files/file_contexts /etc /var
 `restorecon` is not reliable here: it silently skips files that have no
 context when SELinux is disabled. `setfiles` labels them.
 
+A later deployment can bring the problem back: after an upgrade, mutable files
+like `/etc/passwd` and `/etc/shadow` were unlabeled again. Re-run the `setfiles`
+pass and the dry-run check before switching SELinux back to enforcing.
+
 ## Reading a failed boot's journal
 
 The install's journal is persistent

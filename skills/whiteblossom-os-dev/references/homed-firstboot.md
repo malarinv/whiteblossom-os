@@ -111,5 +111,13 @@ cp build/src/accounts-daemon /out/
   password - retry.
 - `gnome-initial-setup-first-login.service` is skipped when
   `/home/<user>/.config/gnome-initial-setup-done` exists.
+- GDM does not list a homed user before their first login. `ListCachedUsers`
+  returns nothing for them (`ao 0`, reproduced in a VM with the rebuilt
+  daemon), although `ListHomes` and `GetUserRecordByName` return the record
+  and `FindUserByName` resolves it. After one login the account is listed
+  until the next reboot. Workaround: "Not listed?" at the greeter, or a VT
+  login. Root cause not identified - `entry_generator_homed()` in
+  accountsservice yields nothing silently; ship a fix there rather than
+  working around it in GDM.
 - Temporary rescue access used during this work: a throwaway
   `useradd -m -G wheel` account, and a rescue root password on the console.
