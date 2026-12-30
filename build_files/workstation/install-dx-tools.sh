@@ -64,6 +64,12 @@ mkdir -p /etc/modules-load.d && cat >>/etc/modules-load.d/ip_tables.conf <<EOF
 iptable_nat
 EOF
 
+# Install mise (tool/task runner used by the workspace repos) into a system
+# prefix so it is on PATH for every user. MISE_YES skips the interactive
+# activation prompt; shell activation is left to the user's shell config.
+MISE_INSTALL_PATH=/usr/bin/mise MISE_YES=1 sh -c 'curl -fsSL https://mise.run | sh'
+/usr/bin/mise --version
+
 echo "Bazzite DX Developer Tools installation complete!"
 echo "Note: Run 'ujust setup-devbox' for developer tools (Node, Python, uv, etc)."
 echo "      Run 'ujust setup-ai-tools' for AI coding CLI tools (Gemini, OpenCode, OpenSpec)."
